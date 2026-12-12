@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY-AI | 나만의 인공지능</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101426;
+ color:white;
+}
+header{
+ padding:20px;
+ background:#171e35;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #303957;
+}
+.logo{font-size:24px;font-weight:bold;color:#8d9cff}
+.logo span{color:white}
+main{
+ max-width:850px;
+ margin:auto;
+ padding:25px 16px 120px;
+}
+.welcome{
+ text-align:center;
+ padding:35px 10px;
+}
+.welcome h1{font-size:34px}
+.welcome p{color:#aab3ce}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+ margin:20px 0;
+}
+.card{
+ background:#1c2542;
+ border:1px solid #354264;
+ padding:18px;
+ border-radius:15px;
+ cursor:pointer;
+ color:white;
+ text-align:left;
+}
+.card:hover{background:#29365e}
+.card b{display:block;margin-bottom:8px}
+.card small{color:#aab3ce}
+#chat{
+ display:flex;
+ flex-direction:column;
+ gap:15px;
+}
+.msg{
+ padding:14px 17px;
+ border-radius:17px;
+ max-width:90%;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.user{
+ align-self:flex-end;
+ background:#5369e8;
+}
+.bot{
+ align-self:flex-start;
+ background:#202b49;
+}
+.input-area{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:#151d34;
+ padding:15px;
+ border-top:1px solid #303957;
+}
+.input-box{
+ max-width:850px;
+ margin:auto;
+ display:flex;
+ gap:10px;
+}
+input{
+ flex:1;
+ min-width:0;
+ padding:16px;
+ border:1px solid #465477;
+ border-radius:14px;
+ background:#202b49;
+ color:white;
+ outline:none;
+ font-size:16px;
+}
+button{
+ border:0;
+ border-radius:13px;
+ padding:14px 18px;
+ background:#6479ff;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover{background:#8291ff}
+.footer{
+ text-align:center;
+ color:#7e8aa9;
+ font-size:12px;
+ margin-top:30px;
+}
+@media(max-width:450px){
+ .welcome h1{font-size:28px}
+ .cards{grid-template-columns:1fr 1fr}
+ .card{padding:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🤖 MY-<span>AI</span></div>
+ <button onclick="clearChat()">새 대화</button>
+</header>
+
+<main>
+ <section class="welcome" id="welcome">
+  <h1>안녕하세요! 👋</h1>
+  <h2>MY-AI입니다.</h2>
+  <p>무엇이든 물어보세요!</p>
+ </section>
+
+ <div class="cards" id="cards">
+  <button class="card" onclick="quick('코딩을 배우고 싶어')">
+   💻 <b>코딩 도우미</b>
+   <small>프로그래밍을 배워보세요.</small>
+  </button>
+  <button class="card" onclick="quick('공부하는 방법을 알려줘')">
+   📚 <b>공부 도우미</b>
+   <small>공부에 관한 질문을 해보세요.</small>
+  </button>
+  <button class="card" onclick="quick('재미있는 아이디어를 알려줘')">
+   💡 <b>아이디어 생성</b>
+   <small>새로운 아이디어를 찾아보세요.</small>
+  </button>
+  <button class="card" onclick="quick('인공지능이 무엇인지 알려줘')">
+   🤖 <b>AI 지식</b>
+   <small>인공지능에 대해 알아보세요.</small>
+  </button>
+ </div>
+
+ <div id="chat"></div>
+ <div class="footer">MY-AI · 나만의 인공지능 비서</div>
+</main>
+
+<div class="input-area">
+ <div class="input-box">
+  <input id="question" placeholder="MY-AI에게 질문하기..."
+   onkeydown="if(event.key==='Enter')send()">
+  <button onclick="send()">전송 ➤</button>
+ </div>
+</div>
+
+<script>
+const chat=document.getElementById('chat');
+
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
+}
+
+function reply(q){
+ const s=q.toLowerCase();
+
+ if(s.includes('안녕'))
+  return '안녕하세요! 🤖 MY-AI입니다. 무엇을 도와드릴까요?';
+
+ if(s.includes('코딩')||s.includes('html'))
+  return '💻 코딩을 시작해 봅시다!\n\nHTML은 웹사이트의 구조를 만들고 CSS는 디자인을 담당하며 JavaScript는 기능을 담당합니다.';
+
+ if(s.includes('공부'))
+  return '📚 공부할 때는 작은 목표부터 시작해 보세요!\n한 번에 한 가지씩 집중하고 배운 내용을 직접 설명해 보는 것도 좋아요.';
+
+ if(s.includes('아이디어'))
+  return '💡 새로운 아이디어!\n\n1. 나만의 게임 만들기\n2. 온라인 퀴즈 만들기\n3. 나만의 AI 도우미 만들기\n4. 친구들과 공유하는 웹사이트 만들기';
+
+ if(s.includes('인공지능')||s.includes('ai'))
+  return '🤖 인공지능(AI)은 데이터를 바탕으로 질문에 답하거나 여러 작업을 수행하도록 만든 기술입니다.';
+
+ if(s.includes('이름'))
+  return '저는 MY-AI입니다! 당신의 아이디어를 도와주는 인공지능 비서예요.';
+
+ if(s.includes('고마워'))
+  return '천만에요! 😊 언제든 도움이 필요하면 질문해 주세요.';
+
+ return '질문해 주셔서 감사합니다! 😊\n\n현재 MY-AI는 기본 체험 버전입니다. 실제 인공지능 답변 기능을 사용하려면 AI API와 서버 연결이 추가로 필요합니다.';
+}
+
+function send(){
+ const input=document.getElementById('question');
+ const q=input.value.trim();
+ if(!q)return;
+
+ document.getElementById('welcome').style.display='none';
+ document.getElementById('cards').style.display='none';
+
+ addMessage(q,'user');
+ input.value='';
+
+ setTimeout(()=>{
+  addMessage(reply(q),'bot');
+ },400);
+}
+
+function quick(q){
+ document.getElementById('question').value=q;
+ send();
+}
+
+function clearChat(){
+ chat.innerHTML='';
+ document.getElementById('welcome').style.display='block';
+ document.getElementById('cards').style.display='grid';
+}
+</script>
+</body>
+</html>
